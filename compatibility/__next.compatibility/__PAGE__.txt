@@ -1,0 +1,30 @@
+2:"$Sreact.fragment"
+3:"/portad-dashboard/_next/static/chunks/3i-t8ypxsi2-e.js"
+4:"/portad-dashboard/_next/static/chunks/1ke3gvoxtkro9.js"
+5:I[39756,["$3","$4"],"default"]
+6:I[37457,["$3","$4"],"default"]
+b:"/portad-dashboard/_next/static/chunks/2iv75h0xnjoiu.js"
+c:"/portad-dashboard/_next/static/chunks/1oo0dqpbbn6jt.js"
+d:I[28478,["$3","$4","$b","$c"],"default"]
+e:I[71660,["$3","$4","$b","$c"],"default"]
+f:I[97367,["$3","$4"],"OutletBoundary"]
+10:"$Sreact.suspense"
+13:"ViewportBoundary"
+14:I[97367,["$3","$4"],"$13"]
+15:"MetadataBoundary"
+16:I[97367,["$3","$4"],"$15"]
+17:I[27201,["$3","$4"],"IconMark"]
+8:X
+8:C
+9:X
+a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","section",null,{"className":"mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 ","children":[["$","$Ld",null,{"className":"mx-auto max-w-2xl text-center","children":[["$","p",null,{"className":"font-mono text-xs font-medium text-brand-600 dark:text-brand-400","children":"Compatibility matrix"}],["$","h2",null,{"className":"mt-3 text-3xl font-medium tracking-tight text-frost-100 sm:text-4xl","children":"What can move where, today"}],["$","p",null,{"className":"mt-4 text-base leading-7 text-frost-400 sm:text-lg","children":["Field-level fidelity (PRESERVED / TRANSFORMED / UNSUPPORTED / FAILED) is reported per migration by"," ",["$","code",null,{"className":"font-mono text-sm text-brand-300","children":"portad transform"}],"."]}]]}],["$","$Ld",null,{"delay":0.1,"children":["$","$Le",null,{}]}],["$","p",null,{"className":"mt-10 text-xs text-frost-600","children":"The matrix will eventually be generated from adapter capability YAML — contributions welcome via the adapter SDK."}]]}],[["$","script","script-0",{"src":"/portad-dashboard/_next/static/chunks/2iv75h0xnjoiu.js","async":true}],["$","script","script-1",{"src":"/portad-dashboard/_next/static/chunks/1oo0dqpbbn6jt.js","async":true}]],["$","$Lf",null,{"children":["$","$10",null,{"name":"Next.MetadataOutlet","children":"$@11"}]}]]}],"p":"$@12","v":null,"s":"$9"}}]]
+1:[["children",{"s":"compatibility","h":64,"d":{"r":["$","$2","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L14",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#f8fafc","media":"(prefers-color-scheme: light)"}],["$","meta","3",{"name":"theme-color","content":"#050d1f","media":"(prefers-color-scheme: dark)"}],["$","meta","4",{"name":"color-scheme","content":"dark light"}]]}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$10",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Compatibility · PortaD"}],["$","meta","1",{"name":"description","content":"Local-first, verifiable SaaS workspace migrations: export, validate, transform and import with checksums, resumable checkpoints and a round-trip diff."}],["$","meta","2",{"name":"application-name","content":"PortaD"}],["$","meta","3",{"property":"og:title","content":"PortaD — the open way to move your data"}],["$","meta","4",{"property":"og:description","content":"Local-first, verifiable SaaS workspace migrations with checksums, resumable checkpoints and a round-trip diff."}],["$","meta","5",{"property":"og:url","content":"https://portad.vishmuka.in"}],["$","meta","6",{"property":"og:site_name","content":"PortaD"}],["$","meta","7",{"property":"og:image","content":"https://portad.vishmuka.in/portad-dashboard/opengraph-image.png?opengraph-image.1mjxac_9dk7dn.png"}],["$","meta","8",{"property":"og:image:type","content":"image/png"}],["$","meta","9",{"property":"og:image:width","content":"1200"}],["$","meta","10",{"property":"og:image:height","content":"630"}],["$","meta","11",{"property":"og:type","content":"website"}],["$","meta","12",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","13",{"name":"twitter:title","content":"PortaD — the open way to move your data"}],["$","meta","14",{"name":"twitter:description","content":"Local-first, verifiable SaaS workspace migrations with a round-trip diff."}],["$","meta","15",{"name":"twitter:image","content":"https://portad.vishmuka.in/portad-dashboard/twitter-image.png?twitter-image.1mjxac_9dk7dn.png"}],["$","meta","16",{"name":"twitter:image:type","content":"image/png"}],["$","meta","17",{"name":"twitter:image:width","content":"1200"}],["$","meta","18",{"name":"twitter:image:height","content":"630"}],["$","link","19",{"rel":"icon","href":"/portad-dashboard/favicon.ico?favicon.2is3fbpr2y1l1.ico","sizes":"64x64","type":"image/x-icon"}],["$","link","20",{"rel":"icon","href":"/portad-dashboard/icon.png?icon.1h6j6ngoq3n6b.png","sizes":"64x64","type":"image/png"}],["$","link","21",{"rel":"apple-touch-icon","href":"/portad-dashboard/apple-icon.png?apple-icon.0m47yav4fp0aw.png","sizes":"180x180","type":"image/png"}],["$","$L17","22",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@18","v":null,"s":"$9"}},"a":"$@19","u":"$@1a","b":"TMdKYOqS8YPiBVKbxfCqP"}
+11:null
+1a:true
+9:300
+9:C
+19:0
+7:"$undefined"
+18:"$undefined"
+12:"$undefined"
