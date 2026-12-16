@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from portad_backend.api.v1.router import api_router
 from portad_backend.config.settings import settings
@@ -11,6 +12,17 @@ app = FastAPI(
     version="0.1.0",
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+        "https://portad.vishmuka.in",
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
 app.add_middleware(RequestIDMiddleware)
 register_exception_handlers(app)
 
@@ -20,7 +32,7 @@ app.include_router(api_router, prefix=settings.api_v1_prefix)
 @app.get("/healthz", tags=["Health"])
 async def health_check():
     return {
-        "status": "healthy",
+        "status": "ok",
         "service": "portad-backend",
     }
 
