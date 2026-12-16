@@ -319,7 +319,7 @@ describe("Migrate wizard", () => {
       expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
     });
 
-    it("preserves the previous valid file when an invalid file is selected", () => {
+    it("clears the previous valid file when an invalid file is selected", () => {
       advanceToStep(2);
 
       const fileInput = document.querySelector(
@@ -343,7 +343,7 @@ describe("Migrate wizard", () => {
       expect(screen.getByRole("alert")).toHaveTextContent(
         "Invalid file type. Please upload a valid .portad or .zip package archive.",
       );
-      expect(screen.getByText("sample.zip")).toBeInTheDocument();
+      expect(screen.queryByText("sample.zip")).not.toBeInTheDocument();
 
       expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
     });

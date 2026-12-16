@@ -90,9 +90,9 @@ export default function Migrate() {
   const [step, setStep] = useState<Step>(0);
   const [source, setSource] = useState<string | null>(null);
   const [target, setTarget] = useState<string | null>(null);
-  const [fileName, setFileName] = useState<string | null>(null);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileName = selectedFile?.name ?? null;
   const [fileError, setFileError] = useState<string | null>(null);
   const [fileWarning, setFileWarning] = useState<string | null>(null);
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
@@ -121,7 +121,6 @@ export default function Migrate() {
   const handleDiscard = () => {
     setSource(null);
     setTarget(null);
-    setFileName(null);
     setSelectedFile(null);
     setFileError(null);
     setFileWarning(null);
@@ -140,6 +139,7 @@ export default function Migrate() {
     );
 
     if (!hasValidExt) {
+      setSelectedFile(null);
       setFileError(
         "Invalid file type. Please upload a valid .portad or .zip package archive.",
       );
@@ -148,6 +148,7 @@ export default function Migrate() {
     }
 
     if (file.size === 0) {
+      setSelectedFile(null);
       setFileError(
         "Selected package file is empty. Please choose a non-empty .portad or .zip archive.",
       );
@@ -156,7 +157,6 @@ export default function Migrate() {
     }
 
     setSelectedFile(file);
-    setFileName(file.name);
     setFileError(null);
 
     if (file.size > MAX_FILE_SIZE_BYTES) {
