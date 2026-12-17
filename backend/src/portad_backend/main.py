@@ -1,8 +1,13 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 
 from portad_backend.api.v1.router import api_router
 from portad_backend.config.settings import settings
+from portad_backend.db.session import (
+    DatabaseConfigurationError,
+    DatabaseConnectionError,
+    check_database_readiness,
+)
 from portad_backend.errors.handlers import register_exception_handlers
 from portad_backend.middleware.request_id import RequestIDMiddleware
 
@@ -38,7 +43,15 @@ async def health_check():
 
 
 @app.get("/readyz", tags=["Health"])
-async def readiness_check():
+def readiness_check():
+    try:
+        check_database_readiness()
+    except DatabaseConfigurationError, DatabaseConnectionError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database service unavailable",
+        ) from None
+
     return {
         "status": "ready",
         "service": "portad-backend",
