@@ -13,7 +13,7 @@
 The PortaD Dashboard is a Next.js (Turbopack) application deployed to **Vercel**, serving as the browser-local user interface for the PortaD open migration engine.
 
 - **Frontend Plane (This repository):** Hosted on Vercel at `https://portad.vishmuka.in`. Contains no persistent user databases, server-side secret keys, or unredacted authentication tokens.
-- **Backend Core Plane (Separate repository):** The `PortaD` engine and API (`/api/v1/capabilities`, `/healthz`) are deployed separately on **Railway** under `IndianjobsTech/PortaD`. Backend releases and rollbacks are governed independently via `IndianjobsTech/PortaD` (`docs/CORE_RELEASE_AND_OPERATIONS_GUIDE.md`).
+- **Backend & Core Plane:** The `PortaD` migration engine is maintained in `IndianjobsTech/PortaD` (`docs/CORE_RELEASE_AND_OPERATIONS_GUIDE.md`), while the FastAPI Backend service under `backend/` (`/healthz`, `/readyz`, `/api/v1/capabilities`, `/api/v1/me`) is intended for separate deployment on **Railway**. Backend/Core releases and rollbacks are governed independently of Vercel frontend builds.
 - **Decoupled Fallback:** When the backend API is unreachable or times out, the dashboard falls back to bundled catalog entries (`FALLBACK_ENTRIES`) so the UI remains usable offline or during backend outages.
 
 ---
@@ -86,8 +86,11 @@ If a critical failure, regression, or unhandled exception occurs in production, 
 
 1. Open the [Vercel Project Dashboard](https://vercel.com/indianjobstechs-projects/portad-dashboard).
 2. Go to the **Deployments** tab.
-3. Locate the **last known healthy production deployment** (recorded in §3.3).
-4. Click the menu icon (`...`) on the right side of that healthy deployment.
+3. Locate the **last known healthy production deployment** (recorded in §3.3) and **verify its target identity before promoting**:
+   - **Deployment ID (`dpl_...`):** Matches the recorded healthy baseline or verified target deployment.
+   - **Commit SHA (`main`):** Matches the intended healthy Git commit SHA.
+   - **Deployment Status:** Shows **`Ready`** (healthy build state — never promote `Error`, `Canceled`, or unverified builds).
+4. Click the menu icon (`...`) on the right side of that verified deployment.
 5. Select **Instant Rollback** (or **Promote to Production**).
 6. Confirm the prompt. Vercel re-routes production traffic for `portad.vishmuka.in` to the selected deployment.
 
@@ -98,10 +101,11 @@ If a critical failure, regression, or unhandled exception occurs in production, 
 # 1. Authenticate with Vercel team access
 npx vercel login
 
-# 2. List recent production deployments to locate the healthy deployment ID or URL
+# 2. List recent production deployments and verify Deployment ID, Commit SHA, and Ready status
 npx vercel ls --prod
+npx vercel inspect <deployment-id-or-url>
 
-# 3. Roll back using the deployment ID (dpl_...) or deployment URL (https://...vercel.app)
+# 3. Only after verifying Deployment ID, Commit SHA, and healthy Ready status, roll back:
 # Example with deployment URL:
 npx vercel rollback https://portad-dashboard-abc123-indianjobstechs-projects.vercel.app --timeout 3m
 # Example with deployment ID:
@@ -133,13 +137,20 @@ git push -u origin revert/<short-description-or-pr-number>
 gh pr create --repo IndianjobsTech/portad-dashboard --base main --title "revert: <reason>"
 ```
 
-Normal branch-protection rules and `web-ci` checks continue to apply to revert PRs unless `@IndianjobsTech` invokes an explicitly authorized emergency maintainer procedure.
+**Emergency Authorization & Audit Requirements:**
+- **Standard Requirement:** All revert PRs MUST follow normal branch-protection rules, peer review, and passing `web-ci` checks (`npm test`, `npm run lint`, `npm run build`, `npm run test:e2e`).
+- **Emergency Bypass Policy (Active Production Outage Only):** If an urgent revert/hotfix cannot wait and branch protection must be temporarily bypassed:
+  1. **Authorized Approvers:** Requires explicit dual authorization from **`@IndianjobsTech`** (Repository & Platform Owner) and **`@Dileep3015`** (Delivery Lead) before bypassing protection.
+  2. **Mandatory Audit Record:** Open/update an incident issue (or PR comment) recording the exact reverted/hotfix commit SHA, UTC/IST timestamp, incident summary, and both approvers' confirmation.
+  3. **Post-Emergency CI Gate:** Run the full `web-ci` workflow on the resulting `main` commit immediately afterward and open a follow-up fix PR if any check fails.
 
-### 4.1. Post-Rollback Verification
-After completing Procedure A, B, or C:
-1. **Alias & Cache Verification:** Confirm `https://portad.vishmuka.in` and `https://portad-dashboard.vercel.app` serve the expected deployment (check response headers / `Cache-Control` and hard-refresh to verify no stale assets remain).
-2. **Backend & Matrix Health:** Probe the configured backend `/healthz` endpoint and verify `/compatibility` renders expected adapter states (`Supported` / `Planned` or `○ Offline Catalog`).
-3. **Smoke Checklist:** Re-run the 5-route smoke checklist in §3.4.
+### 4.1. Post-Rollback Verification (Ordered Sequence)
+After completing Procedure A, B, or C, execute these five checks in order before declaring recovery complete:
+1. **Deployment Identity:** Confirm via Vercel Deployments / `npx vercel ls --prod` that the active production Deployment ID (`dpl_...`) and Git commit SHA match the intended rollback target (§3.3).
+2. **Response Headers & Cache:** Inspect HTTP status (`200 OK`) and `Cache-Control` / response headers on production pages and static assets, and hard-refresh to confirm no stale error responses or broken bundles remain cached.
+3. **Domain & Alias Routing:** Verify both the canonical domain (`https://portad.vishmuka.in`) and fallback alias (`https://portad-dashboard.vercel.app`) resolve and render the expected build.
+4. **Backend Health:** Probe the configured backend `/healthz` (and `/readyz` / `/api/v1/capabilities` when deployed) and verify `/compatibility` displays live capabilities or clean `○ Offline Catalog` fallback.
+5. **Documented Smoke-Test Routes:** Complete the 5-route smoke checklist in §3.4 in order (`/`, `/migrate`, `/compatibility`, `/jobs`, `/account`).
 
 ---
 
@@ -161,18 +172,32 @@ The dashboard includes built-in resilience mechanisms to prevent full-page crash
 
 ## 6. Incident Escalation, Ownership & Credential Rotation
 
-### 6.1. Ownership Matrix
+### 6.1. Ownership Matrix & Responsibility Separation
 
-| Role | Contact | Primary Responsibility |
-| --- | --- | --- |
-| **Project Lead & Deployment Owner** | `@IndianjobsTech` | Production deployment/rollback authorization, Vercel & Railway access, secret rotation |
-| **Delivery Lead & Core Coordinator** | `@Dileep3015` | Cross-repository alignment, CI workflow approvals, release-gate review |
-| **Frontend Contributor** | `@sathwiktumma18` | Pre-release verification, smoke testing, error boundary & regression fixes |
-| **Peer Reviewers** | `@k1j-kavitha`, `@nandinireddy3737`, `@GudaGangothri` | PR review, accessibility/UI checks, pilot feedback |
+| Operational Area | Primary Owner | Backup / Escalation | Scope & Responsibility |
+| --- | --- | --- | --- |
+| **Production Deployment (Frontend)** | `@IndianjobsTech` (Vercel Owner) | `@Dileep3015` (Delivery Lead) | Merging approved PRs to `main`, verifying Vercel build promotion, and updating baseline record (§3.3) |
+| **Frontend Rollback (Vercel & Git)** | `@IndianjobsTech` (Vercel CLI/UI) | `@Dileep3015` (Revert PR Approval) / `@sathwiktumma18` (Local Revert Test) | Executing Vercel Instant Rollback / CLI rollback, reviewing revert PRs, and running pre-revert checks |
+| **Backend & Core Rollback (Railway)** | `@IndianjobsTech` (Railway Owner) | `@Dileep3015` (Backend/Core Lead) | Managing `backend/` & `IndianjobsTech/PortaD` Railway rollbacks per `docs/CORE_RELEASE_AND_OPERATIONS_GUIDE.md` |
+| **Credential & Secret Rotation** | `@IndianjobsTech` (Account Owner) | `@Dileep3015` (Break-Glass Backup — see §6.2) | Revoking and rotating exposed environment secrets across platform consoles |
+| **Incident Coordination & Verification** | `@Dileep3015` (Incident Lead) | `@sathwiktumma18`, `@k1j-kavitha`, `@nandinireddy3737`, `@GudaGangothri` | Cross-repo coordination, tracking issue updates, ordered post-rollback checks (§4.1), and smoke validation |
 
-### 6.2. Exposed-Credential Incident Escalation Path
+### 6.2. Platform Credential Ownership & Exposed-Credential Escalation Path
+
+#### Platform Secret-Rotation Ownership & Break-Glass Access
+
+| Platform | Scope | Primary Owner | Break-Glass Owner | Access Note |
+| --- | --- | --- | --- | --- |
+| **Vercel** | `portad-dashboard` production & preview env vars | `@IndianjobsTech` | `@Dileep3015` | Break-glass team role must be actively granted in Vercel Team settings |
+| **Firebase Console** | `NEXT_PUBLIC_FIREBASE_*` project config & Backend service account keys | `@IndianjobsTech` | `@Dileep3015` | Requires explicit Firebase IAM Owner/Editor permission for emergency key revocation |
+| **Railway** | Backend API (`PORTAD_*`, Postgres URL, Firebase credentials) | `@IndianjobsTech` | `@Dileep3015` | Requires explicit Railway project maintainer access |
+| **GitHub Repository Settings** | Actions secrets (e.g., `PORTAD_CORE_READ_TOKEN`), deploy tokens, rulesets | `@IndianjobsTech` | `@Dileep3015` | Requires repository admin / collaborator secret-management permission |
+
+> **Operational check:** Before production release sign-off, `@IndianjobsTech` should verify in each platform console that the break-glass owner's secondary account/role is actively enabled so credential rotation never depends on a single person.
+
+#### Incident Response Sequence
 If a secret, private key, or non-public credential is suspected or confirmed exposed in a commit, log, or client bundle:
-1. **Immediate Escalation:** Notify `@IndianjobsTech` (Deployment & Credential Owner) and `@Dileep3015` (Delivery Lead) immediately.
-2. **Credential Rotation:** `@IndianjobsTech` revokes and rotates the affected credentials in the corresponding platform (Vercel environment variables, Firebase Console, or Railway) — only `@IndianjobsTech` holds production secret-rotation access.
+1. **Immediate Escalation:** Notify `@IndianjobsTech` (Primary Platform Owner) and `@Dileep3015` (Incident Lead / Break-Glass Owner) immediately.
+2. **Credential Rotation:** The Primary Platform Owner (or Break-Glass Owner if primary is unavailable) revokes and rotates the affected credentials in the corresponding platform console (Vercel, Firebase Console, Railway, or GitHub).
 3. **Purge & Redeploy:** Trigger a fresh production deployment (or rollback to a clean build) once rotated environment variables are updated, and verify no exposed value remains in active client bundles.
-4. **Post-Incident Tracking:** Open a security tracking issue documenting root cause, rotated systems, and preventive CI/secret-scanning updates.
+4. **Post-Incident Tracking:** Open a security tracking issue documenting root cause, rotated systems, approvers/actors, and preventive CI/secret-scanning updates.
