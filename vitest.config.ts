@@ -12,7 +12,7 @@ export default defineConfig({
       "**/node_modules/**",
       "**/dist/**",
       "**/portad-dashboard/**",
-      "tests/e2e/**",
+      "**/tests/e2e/**",
     ],
   },
   resolve: {
