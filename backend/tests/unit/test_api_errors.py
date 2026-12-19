@@ -1,6 +1,5 @@
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-
 from portad_backend.errors.handlers import register_exception_handlers
 from portad_backend.main import app as main_app
 from portad_backend.middleware.request_id import RequestIDMiddleware

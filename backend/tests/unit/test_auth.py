@@ -2,7 +2,6 @@ import pytest
 from fastapi.testclient import TestClient
 from firebase_admin import auth
 from google.auth.exceptions import DefaultCredentialsError
-
 from portad_backend.main import app
 from portad_backend.security import dependencies
 

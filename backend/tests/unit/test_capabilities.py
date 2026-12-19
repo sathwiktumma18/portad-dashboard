@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
-from portad.adapters import all_adapters
-
 from portad_backend.main import app
+
+from portad.adapters import all_adapters
 
 client = TestClient(app)
 
