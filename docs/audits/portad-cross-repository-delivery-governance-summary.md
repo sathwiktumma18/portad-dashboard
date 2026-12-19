@@ -28,10 +28,12 @@ designated coordination issue.
 The **PortaD Delivery** GitHub Project has been created and is actively
 used to track coordination items, sprint work, and pull requests.
 
-The project screenshot reviewed by the team showed: - Work items from
-the delivery effort. - Assigned contributors. - Workflow statuses
-including **Todo**, **In Progress**, and **Done**. - Sprint tracking and
-linked pull-request information.
+The project screenshot reviewed by the team showed:
+
+- Work items from the delivery effort.
+- Assigned contributors.
+- Workflow statuses including **Todo**, **In Progress**, and **Done**.
+- Sprint tracking and linked pull-request information.
 
 The project's full configuration, access model, and ownership
 arrangement should be confirmed by the project maintainers. Until that
@@ -46,11 +48,14 @@ Its objective was to establish a baseline of the existing repositories
 and improve visibility of cross-repository delivery work before
 subsequent implementation stages.
 
-The completed activities included: - Running and recording Dashboard
-baseline quality checks. - Coordinating the Core baseline audit. -
-Reviewing existing roadmap work. - Recording responsibility and delivery
-coordination information. - Documenting evidence and risks. -
-Establishing the initial cross-repository delivery tracking approach.
+The completed activities included:
+
+- Running and recording Dashboard baseline quality checks.
+- Coordinating the Core baseline audit.
+- Reviewing existing roadmap work.
+- Recording responsibility and delivery coordination information.
+- Documenting evidence and risks.
+- Establishing the initial cross-repository delivery tracking approach.
 
 Sprint 0 is closed. Its completed activities should not be reopened
 unless new evidence identifies a specific issue.
@@ -64,29 +69,24 @@ The team reported successful local baseline checks for both codebases.
 Two separate local states were tested and their results are
 intentionally kept distinct:
 
-  -----------------------------------------------------------------------
-  Check                  Official-main baseline      Fork-synced baseline
-  ------------------- ------------------------- -------------------------
-  Unit tests           65 passed across 6 files  67 passed across 7 files
-
-  Lint                                   Passed                    Passed
-
-  Production build         Passed; 12/12 static      Passed; 12/12 static
-                                pages generated           pages generated
-
-  Playwright                           7 passed                  7 passed
-  end-to-end tests
-  -----------------------------------------------------------------------
+| Check | Official-main baseline | Fork-synced baseline |
+|---|---|---|
+| Unit tests | 65 passed across 6 files | 67 passed across 7 files |
+| Lint | Passed | Passed |
+| Production build | Passed; 12/12 static pages generated | Passed; 12/12 static pages generated |
+| Playwright end-to-end tests | 7 passed | 7 passed |
 
 The production build used Next.js 16.4.3.
 
 ### Core
 
-The local Core baseline results reported by the contributor included: -
-Python tests: 182 passed, with one deprecation warning. - Ruff lint:
-passed. - Mypy: no issues reported in 46 source files. - Package build:
-source distribution and wheel generated successfully. - Isolated wheel
-installation and CLI version check: passed.
+The local Core baseline results reported by the contributor included:
+
+- Python tests: 182 passed, with one deprecation warning.
+- Ruff lint: passed.
+- Mypy: no issues reported in 46 source files.
+- Package build: source distribution and wheel generated successfully.
+- Isolated wheel installation and CLI version check: passed.
 
 These are contributor-reported local results from the relevant test
 sessions. They should not be interpreted as proof that every check is
