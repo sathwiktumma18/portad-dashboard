@@ -5,7 +5,6 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from firebase_admin import auth
 from firebase_admin.exceptions import FirebaseError
 from google.auth.exceptions import DefaultCredentialsError
-
 from portad_backend.security.firebase import verify_firebase_id_token
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -29,14 +28,14 @@ def get_current_user(
     try:
         return verify_firebase_id_token(credentials.credentials)
 
-    except auth.InvalidIdTokenError, auth.UserDisabledError:
+    except (auth.InvalidIdTokenError, auth.UserDisabledError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired authentication token",
             headers={"WWW-Authenticate": "Bearer"},
         ) from None
 
-    except FirebaseError, DefaultCredentialsError, ValueError:
+    except (FirebaseError, DefaultCredentialsError, ValueError):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Authentication service temporarily unavailable",
