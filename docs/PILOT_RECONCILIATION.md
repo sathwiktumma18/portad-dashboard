@@ -41,7 +41,7 @@ Rather than masking divergence between the web UI and backend engine, this sprin
    - Searching for a non-existent query displays `role="status"` (`No platforms found...`).
 3. **Jobs & Account Boundaries (`/jobs`, `/account`):**
    - `/jobs` displays `No jobs yet` and `portad jobs list` honestly.
-   - `/account` rejects empty credentials (`Enter an email and password.`), allows browser-local preview sessions with explicit non-API warning, and resets cleanly on `Sign out`.
+   - `/account` shows only GitHub sign-in (`Continue with GitHub`) and has no email, Google, or preview session options.
 
 ---
 
@@ -54,7 +54,7 @@ To maintain full transparency across the repository boundary, the table below hi
 | **Package Upload (`/migrate` Step 3)** | Client checks file extension (`.portad`, `.zip`), rejects empty files, and renders a static preview schema for `minimal.portad`. | In-browser unzipping and client-side validation of `manifest.json` and `checksums.json` before upload. |
 | **Execution Trigger (`/migrate` Step 4)** | Hosted button disabled with honest notice; CLI pipeline instructions rendered for local execution. | Hosted worker execution queue via backend REST API with job polling. |
 | **Job Management (`/jobs`)** | Honest static empty state pointing users to CLI (`portad jobs list`) and new migrations. | Real-time SSE or polling job queue hooked to hosted worker execution runs. |
-| **Account & Authentication (`/account`)** | Client-side input validation with browser-local preview session; no live user tokens transmitted. | Hosted authentication (OAuth/session tokens) against PortaD auth backend. |
+| **Account & Authentication (`/account`)** | GitHub sign-in through Firebase Auth; ID token shown on the account page. No email, Google, or preview session options. | Hosted authentication against the PortaD auth backend. |
 | **Capabilities (`/compatibility`)** | Bundled static fallback catalog with live toggle checking `/api/v1/capabilities`. | Dynamic contract consumption aligned with Core's canonical `providers` registry. |
 
 ---

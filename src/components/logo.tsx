@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 const MARK_RATIO = 560 / 512;
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export function LogoMark({
   width = 40,
@@ -15,7 +14,7 @@ export function LogoMark({
 }) {
   return (
     <Image
-      src={`${basePath}/logo-mark.png`}
+      src="/logo-mark.png"
       alt=""
       width={width}
       height={Math.round(width * MARK_RATIO)}

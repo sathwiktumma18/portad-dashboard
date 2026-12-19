@@ -10,7 +10,7 @@ vi.mock("@/components/reveal", () => ({
 }));
 
 vi.mock("@/lib/firebase", () => ({
-  firebaseEnabled: false,
+  firebaseEnabled: true,
   getFirebaseApi: () => null,
 }));
 
@@ -24,83 +24,71 @@ describe("Account page", () => {
     vi.clearAllMocks();
   });
 
-  it("validates empty, malformed, and oversized credentials before calling auth", () => {
+  it("shows only GitHub sign-in and removes email, Google and preview options", () => {
     vi.spyOn(authModule, "useAuth").mockReturnValue({ ready: true, session: null });
-    const signInSpy = vi.spyOn(authModule, "signInEmail").mockResolvedValue();
 
     render(<Account />);
 
-    const emailInput = screen.getByLabelText("Email");
-    const passwordInput = screen.getByLabelText("Password");
-    const submitBtn = screen.getByRole("button", { name: "Sign in" });
+    expect(screen.getByRole("heading", { name: "Sign in to PortaD" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Continue with GitHub" })).toBeEnabled();
 
-    // Empty submit
-    fireEvent.click(submitBtn);
-    expect(screen.getByRole("alert")).toHaveTextContent("Enter an email and password.");
-    expect(signInSpy).not.toHaveBeenCalled();
-
-    // Malformed email
-    fireEvent.change(emailInput, { target: { value: "invalid-email" } });
-    fireEvent.change(passwordInput, { target: { value: "secret123" } });
-    fireEvent.click(submitBtn);
-    expect(screen.getByRole("alert")).toHaveTextContent("Enter a valid email address.");
-    expect(signInSpy).not.toHaveBeenCalled();
-
-    // Oversized password (>128 chars)
-    fireEvent.change(emailInput, { target: { value: "user@example.com" } });
-    fireEvent.change(passwordInput, { target: { value: "a".repeat(129) } });
-    fireEvent.click(submitBtn);
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Password must be 128 characters or fewer.",
-    );
-    expect(signInSpy).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /google/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /preview/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /create an account/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/preview/i)).not.toBeInTheDocument();
   });
 
-  it("enforces minimum password length on account creation", () => {
+  it("starts GitHub sign-in, shows busy state and blocks a second click", async () => {
     vi.spyOn(authModule, "useAuth").mockReturnValue({ ready: true, session: null });
-    const signUpSpy = vi.spyOn(authModule, "signUpEmail").mockResolvedValue();
+    let resolveSignIn!: () => void;
+    const signInPromise = new Promise<void>((resolve) => {
+      resolveSignIn = resolve;
+    });
+    const githubSpy = vi.spyOn(authModule, "signInWithGitHub").mockReturnValue(signInPromise);
 
     render(<Account />);
 
-    fireEvent.click(screen.getByRole("button", { name: /new here\? create an account/i }));
-    fireEvent.change(screen.getByLabelText("Email"), {
-      target: { value: "new@example.com" },
-    });
-    fireEvent.change(screen.getByLabelText("Password"), {
-      target: { value: "123" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    const button = screen.getByRole("button", { name: "Continue with GitHub" });
+    fireEvent.click(button);
 
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Password must be at least 6 characters.",
-    );
-    expect(signUpSpy).not.toHaveBeenCalled();
+    expect(githubSpy).toHaveBeenCalledTimes(1);
+    expect(button).toBeDisabled();
+
+    fireEvent.click(button);
+    expect(githubSpy).toHaveBeenCalledTimes(1);
+
+    resolveSignIn();
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Continue with GitHub" })).toBeEnabled();
+    });
   });
 
-  it("recovers UI state after failed sign-in and clears error on input edit", async () => {
+  it("shows a friendly error for failed GitHub sign-in and clears it on retry", async () => {
     vi.spyOn(authModule, "useAuth").mockReturnValue({ ready: true, session: null });
-    vi.spyOn(authModule, "signInEmail").mockRejectedValue({
-      code: "auth/invalid-credential",
-    });
+    const githubSpy = vi
+      .spyOn(authModule, "signInWithGitHub")
+      .mockRejectedValueOnce({ code: "auth/popup-closed-by-user" })
+      .mockResolvedValueOnce();
 
     render(<Account />);
 
-    const emailInput = screen.getByLabelText("Email");
-    const passwordInput = screen.getByLabelText("Password");
-    const submitBtn = screen.getByRole("button", { name: "Sign in" });
-
-    fireEvent.change(emailInput, { target: { value: "user@example.com" } });
-    fireEvent.change(passwordInput, { target: { value: "wrongpass" } });
-    fireEvent.click(submitBtn);
+    const button = screen.getByRole("button", { name: "Continue with GitHub" });
+    fireEvent.click(button);
 
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent("Wrong email or password.");
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Sign-in popup was closed before finishing.",
+      );
     });
-    expect(submitBtn).not.toBeDisabled();
+    expect(button).toBeEnabled();
 
-    // Error clears when user modifies input
-    fireEvent.change(passwordInput, { target: { value: "newpass123" } });
+    fireEvent.click(button);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(githubSpy).toHaveBeenCalledTimes(2);
+    });
   });
 
   it("renders signed-in session card, handles clipboard fallback, and disables repeat sign out", async () => {
@@ -115,7 +103,7 @@ describe("Account page", () => {
       session: {
         email: "dev@portad.io",
         uid: "uid-123",
-        provider: "password",
+        provider: "github.com",
         mode: "firebase",
         since: "2026-11-10T10:00:00.000Z",
         expiresAt: "2026-11-10T11:00:00.000Z",
@@ -131,6 +119,7 @@ describe("Account page", () => {
 
     render(<Account />);
 
+    expect(screen.getByText("GitHub")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Copy ID token" }));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Clipboard unavailable" })).toBeInTheDocument();

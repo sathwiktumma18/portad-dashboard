@@ -18,14 +18,15 @@ This document records the current functional boundaries and intentional limitati
 - **Remaining limitation:**
   - Background execution, server-side retries, throttling recovery, and checkpoint reconciliation are not active in the static dashboard yet. These rely on backend core contracts tracked in [Core Issue #8](https://github.com/IndianjobsTech/PortaD/issues/8) and [Core Issue #9](https://github.com/IndianjobsTech/PortaD/issues/9).
 
-## 3. Authentication & Preview Mode (`/account`)
+## 3. Authentication (`/account`)
 - **What is enforced today:**
-  - Validates email format, non-empty credentials, maximum lengths (`254` email / `128` password), and minimum signup password length (`6` characters) client-side before invoking Firebase.
-  - Falls back safely if browser `localStorage` or the clipboard API is unavailable or restricted.
+  - GitHub is the only sign-in method. The same button handles sign-in and sign-up.
+  - Shows friendly errors for closed or blocked popups, network failures, and missing Firebase config.
+  - Falls back safely if the clipboard API is unavailable or restricted.
   - Uses explicit sign-out state locking to prevent duplicate submissions.
 - **Remaining limitation:**
-  - Preview sessions (`preview@portad.local`) exist solely in the local browser, issue no Bearer token, and cannot authorize live API calls.
-  - Live authentication depends on configured `NEXT_PUBLIC_FIREBASE_*` environment variables.
+  - Sign-in depends on configured `NEXT_PUBLIC_FIREBASE_*` environment variables and GitHub enabled as a Firebase Auth provider.
+  - Without Firebase config, the GitHub button is disabled.
 
 ## 4. Core API Health Checks (`src/lib/api-health.ts`)
 - **What is enforced today:**

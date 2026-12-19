@@ -11,6 +11,13 @@ This repository contains the dashboard: the marketing site, the migration wizard
 
 **Live:** [portad.vishmuka.in](https://portad.vishmuka.in)
 
+## Deployment and verification
+
+- Deployment comes from the **`IndianjobsTech/PortaD`** repository. Its `web/` folder deploys to Vercel project `porta-d` at [portad.vishmuka.in](https://portad.vishmuka.in).
+- The Railway project `portad` service `PortaD` deploys from the same `PortaD` repository at [portad-production.up.railway.app](https://portad-production.up.railway.app).
+- This `portad-dashboard` repository is the backup and the place for new dashboard changes. Sync changes into `PortaD` `web/` to deploy them.
+- Verify deployments with Vercel (`vercel ls porta-d` and a live page check) and Railway (`railway status --project portad --environment production` and `/healthz`). GitHub Pages is not used.
+
 ## Quick Start
 
 ```bash
@@ -26,7 +33,7 @@ New contributor? See [QUICK_START.md](QUICK_START.md) for setup, environment var
 
 ## Stack
 
-- **Next.js 16** (App Router, static export-friendly)
+- **Next.js 16** (App Router)
 - **TypeScript** (strict)
 - **Tailwind CSS 4**
 - **motion/react** for entrance and section animation
@@ -124,15 +131,16 @@ NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
 ```
 
-If these values are unset, the dashboard falls back to a browser-local preview session.
+If these values are unset, GitHub sign-in stays disabled on `/account`.
 
 ## Authentication
 
-Sign-in is powered by **Firebase Auth** when the `NEXT_PUBLIC_FIREBASE_*` values are present.
+Sign-in is powered by **Firebase Auth with GitHub** when the `NEXT_PUBLIC_FIREBASE_*` values are present.
 
+- The same **Continue with GitHub** button handles sign-in and sign-up
 - Signed-in users get a real **ID token**
 - API calls attach it as `Authorization: Bearer …`
-- Without Firebase config, the site stays demo-friendly in preview mode
+- Without Firebase config, the GitHub button is disabled
 
 ## Contributing
 

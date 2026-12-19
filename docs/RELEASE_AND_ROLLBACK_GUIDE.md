@@ -3,7 +3,9 @@
 **Sprint Window:** Sprint 4 (19–25 November 2026)  
 **Tracking Issue:** [IndianjobsTech/portad-dashboard#32](https://github.com/IndianjobsTech/portad-dashboard/issues/32)  
 **Production URL:** [https://portad.vishmuka.in](https://portad.vishmuka.in)  
-**Hosting Platform:** Vercel (Frontend Next.js Application)  
+**Deployment Source:** `IndianjobsTech/PortaD` (`web/` for Vercel, root service for Railway)  
+**Backup & New Changes:** `IndianjobsTech/portad-dashboard`  
+**Hosting Platform:** Vercel (Frontend Next.js Application) and Railway (Backend API)  
 **Deployment & Rollback Owner:** `@IndianjobsTech` (Project Lead & Maintainer)
 
 ---
@@ -12,8 +14,9 @@
 
 The PortaD Dashboard is a Next.js (Turbopack) application deployed to **Vercel**, serving as the browser-local user interface for the PortaD open migration engine.
 
-- **Frontend Plane (This repository):** Hosted on Vercel at `https://portad.vishmuka.in`. Contains no persistent user databases, server-side secret keys, or unredacted authentication tokens.
-- **Backend & Core Plane:** The `PortaD` migration engine is maintained in `IndianjobsTech/PortaD` (`docs/CORE_RELEASE_AND_OPERATIONS_GUIDE.md`), while the FastAPI Backend service under `backend/` (`/healthz`, `/readyz`, `/api/v1/capabilities`, `/api/v1/me`) is intended for separate deployment on **Railway**. Backend/Core releases and rollbacks are governed independently of Vercel frontend builds.
+- **Frontend Plane:** `web/` in `IndianjobsTech/PortaD` deploys to Vercel project `porta-d` at `https://portad.vishmuka.in`. Contains no persistent user databases, server-side secret keys, or unredacted authentication tokens.
+- **Backend & Core Plane:** Railway project `portad`, service `PortaD`, deploys from `IndianjobsTech/PortaD` at `https://portad-production.up.railway.app` (`/healthz`). Backend/Core releases and rollbacks are governed independently of Vercel frontend builds.
+- **Repository Roles:** `IndianjobsTech/PortaD` is the deployment source. `IndianjobsTech/portad-dashboard` is the backup and the place for new dashboard changes; sync `web/` from the dashboard repo into `PortaD` before deploying. GitHub Pages is not used.
 - **Decoupled Fallback:** When the backend API is unreachable or times out, the dashboard falls back to bundled catalog entries (`FALLBACK_ENTRIES`) so the UI remains usable offline or during backend outages.
 
 ---
@@ -24,10 +27,10 @@ Before approving or promoting any release candidate to production, all six verif
 
 | Stage | Command / Check | Target Criteria | Evidence Link |
 | --- | --- | --- | --- |
-| **1. Unit Tests** | `npm test` | All unit test suites pass with 0 failures | Latest GitHub Actions [`web-ci`](https://github.com/IndianjobsTech/portad-dashboard/actions/workflows/ci.yml) run |
-| **2. Code Quality** | `npm run lint` | 0 errors, 0 warnings (ESLint) | Latest GitHub Actions `web-ci` run |
-| **3. Production Build** | `npm run build` | All app routes compile and build cleanly with Turbopack | Latest GitHub Actions `web-ci` run |
-| **4. End-to-End Tests** | `npm run test:e2e` | Playwright Chromium passes using serial execution (`workers: 1`, `fullyParallel: false`) | Latest GitHub Actions `web-ci` run |
+| **1. Unit Tests** | `npm test` | All unit test suites pass with 0 failures | Local `npm test` run (mirrored by `web-ci`) |
+| **2. Code Quality** | `npm run lint` | 0 errors, 0 warnings (ESLint) | Local `npm run lint` run (mirrored by `web-ci`) |
+| **3. Production Build** | `npm run build` | All app routes compile and build cleanly with Turbopack | Local `npm run build` run (mirrored by `web-ci`) |
+| **4. End-to-End Tests** | `npm run test:e2e` | Playwright Chromium passes using serial execution (`workers: 1`, `fullyParallel: false`) | Local `npm run test:e2e` run (mirrored by `web-ci`) |
 | **5. Secret Hygiene** | Tracked-file, bundle & history checks (see §2.1) | Only `.env.example` template tracked; no secrets in tracked files, client bundles, or history | `docs/KNOWN_LIMITATIONS.md` & Issue #32 audit |
 | **6. Dependency Audit** | `npm audit --omit=dev` (and full `npm audit`) | **0 vulnerabilities** in production tree; any dev-dependency findings fixed or tracked with risk decision | Verified in Issue #32 audit |
 
@@ -44,47 +47,58 @@ Checking `git status` alone only confirms untracked local files; release verific
 ## 3. Deployment Workflow
 
 ### 3.1. Staging & Preview Deployments
-1. When Vercel Git integration and repository preview deployment settings are enabled, open pull requests receive an isolated preview deployment on Vercel (fork PRs may require Vercel team authorization from `@IndianjobsTech`).
-2. Preview URLs typically follow the format: `https://portad-dashboard-git-<branch>-indianjobstechs-projects.vercel.app`.
-3. Contributors and reviewers should verify responsive UI, keyboard accessibility, and navigation on the preview deployment (when generated) or local production build before approving a PR.
+1. New dashboard changes start in `IndianjobsTech/portad-dashboard`, then sync into `web/` in `IndianjobsTech/PortaD`.
+2. Vercel project `porta-d` builds `web/` from `IndianjobsTech/PortaD`. Open pull requests in `PortaD` can get isolated preview deployments when Git preview settings are enabled.
+3. Preview URLs typically follow the format: `https://porta-d-git-<branch>-indianjobstechs-projects.vercel.app`.
+4. Contributors and reviewers should verify responsive UI, keyboard accessibility, and navigation on the preview deployment (when generated) or local production build before approving a PR.
 
 ### 3.2. Production Deployment (Automatic on Merge to `main`)
-1. The PR passes all required `web-ci` checks and receives peer review approval.
-2. `@IndianjobsTech` (or an explicitly authorized repository maintainer) merges the PR into `main`.
-3. Vercel detects the push to `main`, executes `npm run build`, and updates the production domains:
+1. The dashboard change is tested in `portad-dashboard`, synced into `web/` in `PortaD`, and opened as a PR against `PortaD` `main`.
+2. The PR receives peer review approval. `@IndianjobsTech` (or an explicitly authorized repository maintainer) merges the PR into `PortaD` `main`.
+3. Vercel detects the push to `PortaD` `main`, builds `web/`, and updates the production domains:
    - `portad.vishmuka.in` (Canonical)
-   - `portad-dashboard.vercel.app` (Fallback)
+   - `porta-d.vercel.app` (Fallback)
+4. Railway detects the same push and redeploys project `portad`, service `PortaD`.
 
 ### 3.3. Last Known Healthy Deployment Record
 Maintainers should record the active healthy production baseline prior to promoting a new release candidate:
 
 | Field | Value to Record |
 | --- | --- |
-| **Deployment ID / URL** | `dpl_...` / `https://portad-dashboard-<hash>-indianjobstechs-projects.vercel.app` |
+| **Deployment ID / URL** | `dpl_...` / `https://porta-d-<hash>-indianjobstechs-projects.vercel.app` |
 | **Commit SHA (`main`)** | `<commit-sha>` |
 | **Timestamp (IST)** | `YYYY-MM-DD HH:MM IST` |
 | **Verified By** | `@IndianjobsTech` / `@Dileep3015` |
 
 ### 3.4. Post-Deployment Smoke Checklist
-Immediately following deployment (or rollback), verify these routes on `https://portad.vishmuka.in` alongside backend connectivity:
+Immediately following deployment (or rollback), verify Vercel and Railway directly with CLI and live checks:
+
+```bash
+vercel ls porta-d
+vercel inspect <production-deployment-url>
+railway status --project portad --environment production
+curl -fsS https://portad-production.up.railway.app/healthz
+```
+
+Then verify these routes on `https://portad.vishmuka.in` alongside backend connectivity:
 - [ ] **`/` (Overview):** Renders hero, architectural overview, and navigation links.
 - [ ] **`/migrate` (Wizard):** Four-step stepper advances cleanly; file upload accepts `.portad` archives and rejects non-package formats with `role="alert"`; Step 4 displays terminal instructions.
 - [ ] **`/compatibility` (Matrix):** Shows `Sources` and `Targets`; search filtering and `Planned` toggles function; status badge accurately reflects live backend connectivity (`/healthz` and `/api/v1/capabilities`) or `○ Offline Catalog` fallback.
 - [ ] **`/jobs` (Jobs Queue):** Displays honest empty state with terminal instruction (`portad jobs list`).
-- [ ] **`/account` (Account):** Validates empty inputs; preview session activates and signs out cleanly.
+- [ ] **`/account` (Account):** Shows only `Continue with GitHub`; no email, Google, or preview session options.
 
 ---
 
 ## 4. Frontend Production Rollback Runbook (Vercel)
 
-> **Scope note:** This section covers **Vercel frontend rollbacks** only. If the root cause is in the backend API (`/healthz`, `/api/v1/capabilities`), follow the Railway rollback procedure in `IndianjobsTech/PortaD` (`docs/CORE_RELEASE_AND_OPERATIONS_GUIDE.md`).
+> **Scope note:** This section covers **Vercel frontend rollbacks** only. If the root cause is in the backend API (`/healthz`), follow the Railway rollback procedure in `IndianjobsTech/PortaD` (`docs/CORE_RELEASE_AND_OPERATIONS_GUIDE.md`).
 
 If a critical failure, regression, or unhandled exception occurs in production, execute one of the following procedures:
 
 ### Procedure A: Vercel Dashboard Rollback (Recommended for Rapid Recovery)
 *Best for: Re-pointing production routing to the last known healthy deployment without waiting for a full rebuild. Actual propagation time depends on edge cache and deployment configuration.*
 
-1. Open the [Vercel Project Dashboard](https://vercel.com/indianjobstechs-projects/portad-dashboard).
+1. Open the [Vercel Project Dashboard](https://vercel.com/indianjobstechs-projects/porta-d).
 2. Go to the **Deployments** tab.
 3. Locate the **last known healthy production deployment** (recorded in §3.3) and **verify its target identity before promoting**:
    - **Deployment ID (`dpl_...`):** Matches the recorded healthy baseline or verified target deployment.
@@ -102,12 +116,12 @@ If a critical failure, regression, or unhandled exception occurs in production, 
 npx vercel login
 
 # 2. List recent production deployments and verify Deployment ID, Commit SHA, and Ready status
-npx vercel ls --prod
+npx vercel ls porta-d --prod
 npx vercel inspect <deployment-id-or-url>
 
 # 3. Only after verifying Deployment ID, Commit SHA, and healthy Ready status, roll back:
 # Example with deployment URL:
-npx vercel rollback https://portad-dashboard-abc123-indianjobstechs-projects.vercel.app --timeout 3m
+npx vercel rollback https://porta-d-abc123-indianjobstechs-projects.vercel.app --timeout 3m
 # Example with deployment ID:
 # npx vercel rollback dpl_9XyZ12345abcde6789 --timeout 3m
 
@@ -132,9 +146,10 @@ npm test
 npm run lint
 npm run build
 
-# 4. Push the revert branch and open a Pull Request against main
+# 4. Push the revert branch and open a Pull Request against PortaD main
+# (sync the same fix back to portad-dashboard for backup)
 git push -u origin revert/<short-description-or-pr-number>
-gh pr create --repo IndianjobsTech/portad-dashboard --base main --title "revert: <reason>"
+gh pr create --repo IndianjobsTech/PortaD --base main --title "revert: <reason>"
 ```
 
 **Emergency Authorization & Audit Requirements:**
@@ -148,8 +163,8 @@ gh pr create --repo IndianjobsTech/portad-dashboard --base main --title "revert:
 After completing Procedure A, B, or C, execute these five checks in order before declaring recovery complete:
 1. **Deployment Identity:** Confirm via Vercel Deployments / `npx vercel ls --prod` that the active production Deployment ID (`dpl_...`) and Git commit SHA match the intended rollback target (§3.3).
 2. **Response Headers & Cache:** Inspect HTTP status (`200 OK`) and `Cache-Control` / response headers on production pages and static assets, and hard-refresh to confirm no stale error responses or broken bundles remain cached.
-3. **Domain & Alias Routing:** Verify both the canonical domain (`https://portad.vishmuka.in`) and fallback alias (`https://portad-dashboard.vercel.app`) resolve and render the expected build.
-4. **Backend Health:** Probe the configured backend `/healthz` (and `/readyz` / `/api/v1/capabilities` when deployed) and verify `/compatibility` displays live capabilities or clean `○ Offline Catalog` fallback.
+3. **Domain & Alias Routing:** Verify both the canonical domain (`https://portad.vishmuka.in`) and fallback alias (`https://porta-d.vercel.app`) resolve and render the expected build.
+4. **Backend Health:** Probe `https://portad-production.up.railway.app/healthz` and check `railway status --project portad --environment production`; verify `/compatibility` displays live capabilities or clean `○ Offline Catalog` fallback.
 5. **Documented Smoke-Test Routes:** Complete the 5-route smoke checklist in §3.4 in order (`/`, `/migrate`, `/compatibility`, `/jobs`, `/account`).
 
 ---
@@ -188,9 +203,9 @@ The dashboard includes built-in resilience mechanisms to prevent full-page crash
 
 | Platform | Scope | Primary Owner | Break-Glass Owner | Access Note |
 | --- | --- | --- | --- | --- |
-| **Vercel** | `portad-dashboard` production & preview env vars | `@IndianjobsTech` | `@Dileep3015` | Break-glass team role must be actively granted in Vercel Team settings |
+| **Vercel** | `porta-d` production & preview env vars | `@IndianjobsTech` | `@Dileep3015` | Break-glass team role must be actively granted in Vercel Team settings |
 | **Firebase Console** | `NEXT_PUBLIC_FIREBASE_*` project config & Backend service account keys | `@IndianjobsTech` | `@Dileep3015` | Requires explicit Firebase IAM Owner/Editor permission for emergency key revocation |
-| **Railway** | Backend API (`PORTAD_*`, Postgres URL, Firebase credentials) | `@IndianjobsTech` | `@Dileep3015` | Requires explicit Railway project maintainer access |
+| **Railway** | `portad` project, `PortaD` service (`PORTAD_*`, Postgres URL, Firebase credentials) | `@IndianjobsTech` | `@Dileep3015` | Requires explicit Railway project maintainer access |
 | **GitHub Repository Settings** | Actions secrets (e.g., `PORTAD_CORE_READ_TOKEN`), deploy tokens, rulesets | `@IndianjobsTech` | `@Dileep3015` | Requires repository admin / collaborator secret-management permission |
 
 > **Operational check:** Before production release sign-off, `@IndianjobsTech` should verify in each platform console that the break-glass owner's secondary account/role is actively enabled so credential rotation never depends on a single person.
