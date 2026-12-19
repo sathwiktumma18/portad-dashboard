@@ -110,11 +110,7 @@ export default function CompatibilityMatrix() {
             className="w-full rounded-full border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-white/12 dark:bg-white/[0.04] dark:text-frost-100 dark:placeholder:text-frost-600 dark:shadow-none dark:focus:border-brand-400/60 dark:focus:ring-0"
           />
         </div>
-        <div
-          className="flex flex-wrap gap-2"
-          role="group"
-          aria-label="Filter by status"
-        >
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
           {FILTERS.map((option) => (
             <button
               key={option}
@@ -133,6 +129,7 @@ export default function CompatibilityMatrix() {
           ))}
         </div>
       </div>
+
       <AnimatePresence initial={false} mode="wait" propagate>
         {visible.length === 0 ? (
           <p
