@@ -135,6 +135,7 @@ export default function CompatibilityMatrix() {
           </span>
         </div>
       </div>
+
       <AnimatePresence initial={false} mode="wait" propagate>
         {visible.length === 0 ? (
           <p
