@@ -1,91 +1,142 @@
-﻿import React from "react";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
-import { describe, it, expect, afterEach, vi } from "vitest";
+﻿import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import CompatibilityMatrix from "./matrix";
-
-vi.mock("motion/react", () => {
-  const createMotionComponent = (tag: "div" | "section" | "li") => {
-    const MockMotionComponent = ({
-      children,
-      ...props
-    }: { children?: React.ReactNode } & Record<string, unknown>) => {
-      const motionKeys = new Set([
-        "initial",
-        "animate",
-        "exit",
-        "transition",
-        "variants",
-        "whileHover",
-        "whileTap",
-        "whileFocus",
-        "whileDrag",
-        "whileInView",
-        "viewport",
-        "onAnimationStart",
-        "onAnimationComplete",
-        "layout",
-        "layoutId",
-      ]);
-
-      const domProps = Object.fromEntries(
-        Object.entries(props).filter(([key]) => !motionKeys.has(key)),
-      );
-
-      return React.createElement(tag, domProps, children);
-    };
-
-    MockMotionComponent.displayName = `MockMotion(${tag})`;
-
-    return MockMotionComponent;
-  };
-
-  return {
-    AnimatePresence: ({ children }: { children: React.ReactNode }) => children,
-    motion: {
-      div: createMotionComponent("div"),
-      section: createMotionComponent("section"),
-      li: createMotionComponent("li"),
-    },
-  };
-});
-
-afterEach(() => {
-  cleanup();
-});
+import * as apiClient from "@/lib/api-client";
 
 describe("CompatibilityMatrix", () => {
-  it("shows a single empty state when no platforms match the search and status filter", () => {
-    render(<CompatibilityMatrix />);
-
-    fireEvent.change(
-      screen.getByRole("searchbox", { name: /search platforms/i }),
-      { target: { value: "does-not-exist" } },
-    );
-
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "No platforms found. Try a different search or select another status filter.",
-    );
-    expect(
-      screen.queryByRole("heading", { name: "Sources" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("heading", { name: "Targets" }),
-    ).not.toBeInTheDocument();
+  beforeEach(() => {
+    vi.restoreAllMocks();
   });
 
-  it("hides the section that does not match the current search", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("renders catalog and fallback offline indicator by default", async () => {
+    vi.spyOn(apiClient, "fetchCapabilities").mockResolvedValue({
+      data: apiClient.FALLBACK_ENTRIES,
+      error: { kind: "network", message: "Failed to fetch" },
+      isFallback: true,
+    });
+
     render(<CompatibilityMatrix />);
 
-    fireEvent.change(
-      screen.getByRole("searchbox", { name: /search platforms/i }),
-      { target: { value: "fixtures" } },
-    );
+    expect(screen.getByPlaceholderText("Search platforms…")).toBeDefined();
+    expect(screen.getByRole("group", { name: "Filter by status" })).toBeDefined();
 
-    expect(screen.getByRole("heading", { name: "Sources" })).toBeInTheDocument();
-    expect(
-      screen.queryByRole("heading", { name: "Targets" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByText("Fixtures demo")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText("○ Offline Catalog")).toBeDefined();
+    });
+
+    // Check presence of Notion and Huly
+    expect(screen.getAllByText("Notion").length).toBeGreaterThan(0);
+    expect(screen.getByText("Huly")).toBeDefined();
+  });
+
+  it("updates indicator to Live Core API when dynamic fetch succeeds", async () => {
+    vi.spyOn(apiClient, "fetchCapabilities").mockResolvedValue({
+      data: [
+        {
+          id: "custom-live",
+          name: "LivePlatform",
+          kind: "source",
+          status: "Supported",
+          detail: "Live integration test",
+        },
+      ],
+      error: null,
+      isFallback: false,
+    });
+
+    render(<CompatibilityMatrix />);
+
+    await waitFor(() => {
+      expect(screen.getByText("● Live Core API")).toBeDefined();
+      expect(screen.getByText("LivePlatform")).toBeDefined();
+    });
+  });
+
+  it("shows the empty state when Core returns no providers", async () => {
+    vi.spyOn(apiClient, "fetchCapabilities").mockResolvedValue({
+      data: [],
+      error: null,
+      isFallback: false,
+    });
+
+    render(<CompatibilityMatrix />);
+
+    await waitFor(() => {
+      expect(screen.getByText("● Live Core API")).toBeDefined();
+      expect(
+        screen.getByText(
+          "No platforms found. Try a different search or select another status filter.",
+        ),
+      ).toBeDefined();
+    });
+
+    expect(screen.queryByText("Notion")).toBeNull();
+    expect(screen.queryByText("Huly")).toBeNull();
+  });
+
+  it("filters items by search query", async () => {
+    vi.spyOn(apiClient, "fetchCapabilities").mockResolvedValue({
+      data: apiClient.FALLBACK_ENTRIES,
+      error: null,
+      isFallback: false,
+    });
+
+    render(<CompatibilityMatrix />);
+
+    const searchInput = screen.getByPlaceholderText("Search platforms…");
+    fireEvent.change(searchInput, { target: { value: "Huly" } });
+
+    expect(screen.getByText("Huly")).toBeDefined();
+    await waitFor(() => {
+      expect(screen.queryByText("ClickUp")).toBeNull();
+    });
+  });
+
+  it("shows empty state when search matches no platforms", async () => {
+    vi.spyOn(apiClient, "fetchCapabilities").mockResolvedValue({
+      data: apiClient.FALLBACK_ENTRIES,
+      error: null,
+      isFallback: false,
+    });
+
+    render(<CompatibilityMatrix />);
+
+    const searchInput = screen.getByPlaceholderText("Search platforms…");
+    fireEvent.change(searchInput, { target: { value: "nonexistent-platform" } });
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "No platforms found. Try a different search or select another status filter.",
+        ),
+      ).toBeDefined();
+    });
+  });
+
+  it("filters platforms by status buttons", async () => {
+    vi.spyOn(apiClient, "fetchCapabilities").mockResolvedValue({
+      data: apiClient.FALLBACK_ENTRIES,
+      error: null,
+      isFallback: false,
+    });
+
+    render(<CompatibilityMatrix />);
+
+    const plannedButton = screen.getByRole("button", { name: "Planned" });
+    fireEvent.click(plannedButton);
+
+    expect(plannedButton.getAttribute("aria-pressed")).toBe("true");
+    // Huly is Supported, so it unmounts when Planned is selected
+    await waitFor(() => {
+      expect(screen.queryByText("Huly")).toBeNull();
+    });
+    // Trello is Planned, so it should be visible
+    expect(screen.getByText("Trello")).toBeDefined();
   });
 });
