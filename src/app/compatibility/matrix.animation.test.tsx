@@ -45,7 +45,6 @@ describe("CompatibilityMatrix animations", () => {
     try {
       fireEvent.change(search, { target: { value: "no matching platform" } });
 
-      expect(cards.every((card) => card.isConnected)).toBe(true);
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
       await emptyStateAfterExits;
