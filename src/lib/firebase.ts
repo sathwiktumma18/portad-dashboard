@@ -7,7 +7,12 @@ type AuthModule = typeof import("firebase/auth");
 
 export type FirebaseApi = { auth: Auth } & Pick<
   AuthModule,
-  "onIdTokenChanged" | "signInWithPopup" | "signOut" | "GithubAuthProvider"
+  | "onIdTokenChanged"
+  | "signInWithEmailAndPassword"
+  | "createUserWithEmailAndPassword"
+  | "signInWithPopup"
+  | "signOut"
+  | "GithubAuthProvider"
 >;
 
 const env = {
@@ -49,6 +54,8 @@ export function getFirebaseApi(): Promise<FirebaseApi> | null {
       return {
         auth,
         onIdTokenChanged: authMod.onIdTokenChanged,
+        signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
+        createUserWithEmailAndPassword: authMod.createUserWithEmailAndPassword,
         signInWithPopup: authMod.signInWithPopup,
         signOut: authMod.signOut,
         GithubAuthProvider: authMod.GithubAuthProvider,

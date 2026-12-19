@@ -20,13 +20,16 @@ This document records the current functional boundaries and intentional limitati
 
 ## 3. Authentication (`/account`)
 - **What is enforced today:**
-  - GitHub is the only sign-in method. The same button handles sign-in and sign-up.
-  - Shows friendly errors for closed or blocked popups, network failures, and missing Firebase config.
+  - Email/password sign-in and account creation are supported.
+  - GitHub sign-in is supported through Firebase.
+  - Validates email format, non-empty credentials, maximum lengths (`254` email / `128` password), and minimum signup password length (`6` characters) client-side before invoking Firebase.
+  - Shows friendly errors for invalid credentials, closed or blocked popups, network failures, and missing Firebase config.
   - Falls back safely if the clipboard API is unavailable or restricted.
   - Uses explicit sign-out state locking to prevent duplicate submissions.
 - **Remaining limitation:**
-  - Sign-in depends on configured `NEXT_PUBLIC_FIREBASE_*` environment variables and GitHub enabled as a Firebase Auth provider.
-  - Without Firebase config, the GitHub button is disabled.
+  - Sign-in depends on configured `NEXT_PUBLIC_FIREBASE_*` environment variables and enabled Firebase Auth providers.
+  - Google sign-in and preview sessions are not included.
+  - Without Firebase config, sign-in buttons are disabled.
 
 ## 4. Core API Health Checks (`src/lib/api-health.ts`)
 - **What is enforced today:**

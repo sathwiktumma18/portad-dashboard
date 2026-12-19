@@ -113,21 +113,31 @@ test.describe("Sprint 3 End-to-End Pilot & Reconciliation", () => {
   });
 
   test.describe("Account sign-in", () => {
-    test("shows only GitHub sign-in and removes email, Google and preview options", async ({
+    test("supports email/password and GitHub sign-in with no Google or preview options", async ({
       page,
     }) => {
       await page.goto("/account");
 
       await expect(page.getByRole("heading", { name: "Sign in to PortaD" })).toBeVisible();
+      await expect(page.getByLabel("Email")).toBeVisible();
+      await expect(page.getByLabel("Password")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: /New here\? Create an account/i }),
+      ).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Continue with GitHub" }),
       ).toBeVisible();
 
-      await expect(page.getByLabel("Email")).toHaveCount(0);
-      await expect(page.getByLabel("Password")).toHaveCount(0);
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await expect(page.getByText("Enter an email and password.")).toBeVisible();
+
+      await page.getByRole("button", { name: /New here\? Create an account/i }).click();
+      await expect(page.getByRole("button", { name: "Create account" })).toBeVisible();
+      await expect(page.getByRole("button", { name: /Have an account\? Sign in/i })).toBeVisible();
+
       await expect(page.getByRole("button", { name: /Google/i })).toHaveCount(0);
       await expect(page.getByRole("button", { name: /preview/i })).toHaveCount(0);
-      await expect(page.getByRole("button", { name: /Create an account/i })).toHaveCount(0);
       await expect(page.getByText(/preview/i)).toHaveCount(0);
     });
   });

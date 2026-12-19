@@ -131,16 +131,18 @@ NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
 ```
 
-If these values are unset, GitHub sign-in stays disabled on `/account`.
+If these values are unset, sign-in stays disabled on `/account`.
 
 ## Authentication
 
-Sign-in is powered by **Firebase Auth with GitHub** when the `NEXT_PUBLIC_FIREBASE_*` values are present.
+Sign-in is powered by **Firebase Auth** when the `NEXT_PUBLIC_FIREBASE_*` values are present.
 
-- The same **Continue with GitHub** button handles sign-in and sign-up
+- Email/password sign-in and account creation are supported
+- **Continue with GitHub** is also supported
+- Google sign-in and preview sessions are not included
 - Signed-in users get a real **ID token**
 - API calls attach it as `Authorization: Bearer …`
-- Without Firebase config, the GitHub button is disabled
+- Without Firebase config, sign-in buttons are disabled
 
 ## Contributing
 

@@ -139,6 +139,18 @@ async function withApi<T>(
   return run(await apiPromise);
 }
 
+export async function signInEmail(email: string, password: string): Promise<void> {
+  await withApi(({ auth, signInWithEmailAndPassword }) =>
+    signInWithEmailAndPassword(auth, email, password),
+  );
+}
+
+export async function signUpEmail(email: string, password: string): Promise<void> {
+  await withApi(({ auth, createUserWithEmailAndPassword }) =>
+    createUserWithEmailAndPassword(auth, email, password),
+  );
+}
+
 export async function signInWithGitHub(): Promise<void> {
   await withApi(({ auth, signInWithPopup, GithubAuthProvider }) =>
     signInWithPopup(auth, new GithubAuthProvider()),
@@ -187,17 +199,27 @@ export function friendlyAuthError(error: unknown): string {
       ? String((error as { code: unknown }).code)
       : "";
   switch (code) {
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+      return "Wrong email or password.";
+    case "auth/email-already-in-use":
+      return "This email is already registered — try signing in.";
+    case "auth/weak-password":
+      return "Password must be at least 6 characters.";
+    case "auth/invalid-email":
+      return "That email address doesn't look right.";
     case "auth/popup-closed-by-user":
       return "Sign-in popup was closed before finishing.";
     case "auth/popup-blocked":
       return "Popup blocked — allow popups for this site and retry.";
     case "auth/operation-not-allowed":
     case "auth/configuration-not-found":
-      return "GitHub sign-in isn't enabled yet in the Firebase project.";
+      return "This sign-in method isn't enabled yet in the Firebase project.";
     case "auth/network-request-failed":
       return "Network error — check your connection and retry.";
     case "firebase-not-configured":
-      return "Firebase isn't configured yet — GitHub sign-in is unavailable.";
+      return "Firebase isn't configured yet — sign-in is unavailable.";
     default:
       return "Sign-in failed — please try again.";
   }

@@ -85,7 +85,7 @@ Then verify these routes on `https://portad.vishmuka.in` alongside backend conne
 - [ ] **`/migrate` (Wizard):** Four-step stepper advances cleanly; file upload accepts `.portad` archives and rejects non-package formats with `role="alert"`; Step 4 displays terminal instructions.
 - [ ] **`/compatibility` (Matrix):** Shows `Sources` and `Targets`; search filtering and `Planned` toggles function; status badge accurately reflects live backend connectivity (`/healthz` and `/api/v1/capabilities`) or `○ Offline Catalog` fallback.
 - [ ] **`/jobs` (Jobs Queue):** Displays honest empty state with terminal instruction (`portad jobs list`).
-- [ ] **`/account` (Account):** Shows only `Continue with GitHub`; no email, Google, or preview session options.
+- [ ] **`/account` (Account):** Shows email/password sign-in, account creation, and `Continue with GitHub`; no Google or preview session options.
 
 ---
 
